@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUXE STEPS - Premium Designer Footwear</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Poppins', sans-serif; }
+        .font-playfair { font-family: 'Playfair Display', serif; }
+        .gradient-text { background: linear-gradient(135deg, #d4af37, #ffd700); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .shoe-card { transition: all 0.3s ease; cursor: pointer; }
+        .shoe-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(212, 175, 55, 0.2); }
+        .badge-stock { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.8; } }
+        .toast { animation: slideIn 0.3s ease, slideOut 0.3s ease 2.7s; }
+        @keyframes slideIn { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideOut { from { opacity: 1; } to { opacity: 0; } }
+        .size-selector { transition: all 0.2s ease; }
+        .size-selector.active { background: #d4af37; color: black; }
+        .color-dot { transition: all 0.2s ease; cursor: pointer; border: 3px solid transparent; }
+        .color-dot.selected { border-color: #d4af37; }
+        .modal-backdrop { backdrop-filter: blur(4px); }
+        .rating-star { color: #d4af37; }
+    </style>
+</head>
+<body class="bg-white text-gray-900">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <div class="font-playfair text-2xl font-bold gradient-text">LUXE STEPS</div>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html#home" class="text-gray-700 hover:text-yellow-600 transition-colors">Home</a>
+                    <a href="#shop" class="text-gray-700 hover:text-yellow-600 transition-colors">Shop</a>
+                    <a href="index.html#about" class="text-gray-700 hover:text-yellow-600 transition-colors">About</a>
+                    <a href="index.html#contact" class="text-gray-700 hover:text-yellow-600 transition-colors">Contact</a>
+                </div>
+                <div class="flex items-center gap-6">
+                    <a href="wishlist.html" class="text-gray-700 hover:text-yellow-600 transition-colors relative">
+                        ❤️ Wishlist
+                        <span id="wishlistCount" class="absolute -top-2 -right-6 bg-red-600 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+                    </a>
+                    <div class="relative">
+                        <button onclick="window.location.href='cart.html'" class="text-gray-700 hover:text-yellow-600 relative">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 9m10 0h2m-6 0h-2"></path>
+                            </svg>
+                            <span id="cartCount" class="absolute -top-2 -right-2 bg-red-600 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Banner -->
+    <section class="mt-16 bg-gradient-to-r from-gray-900 to-gray-800 text-white py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="font-playfair text-5xl md:text-6xl font-bold mb-4">Premium Designer Footwear</h1>
+            <p class="text-xl text-gray-300 max-w-2xl mx-auto">Discover exclusive, limited-edition luxury shoes from world-renowned designers</p>
+        </div>
+    </section>
+
+    <!-- Filters & Sorting -->
+    <section id="shop" class="bg-gray-50 py-6 sticky top-16 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+                <div>
+                    <h2 class="text-xl font-bold">Collection <span class="text-gray-500 text-sm font-normal" id="productCount">(6)</span></h2>
+                </div>
+                <div class="flex gap-4">
+                    <select id="sortSelect" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                        <option value="">Sort By</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="name">Name: A to Z</option>
+                    </select>
+                    <select id="priceFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                        <option value="">All Prices</option>
+                        <option value="0-10000">₹0 - ₹10,000</option>
+                        <option value="10000-15000">₹10,000 - ₹15,000</option>
+                        <option value="15000+">₹15,000+</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Grid -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8" id="productsGrid">
+                <!-- Products will be inserted here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Quick View Modal -->
+    <div id="quickViewModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-backdrop">
+        <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-8">
+                <button onclick="closeQuickView()" class="absolute top-4 right-4 text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <img id="modalImage" src="" alt="" class="w-full rounded-lg mb-4">
+                    </div>
+                    <div>
+                        <h2 id="modalName" class="font-playfair text-3xl font-bold mb-2"></h2>
+                        <div class="flex items-center gap-2 mb-4">
+                            <div class="flex gap-1" id="modalRating"></div>
+                            <span class="text-sm text-gray-600" id="modalReviews"></span>
+                        </div>
+                        <p id="modalPrice" class="text-3xl font-bold text-yellow-600 mb-4"></p>
+                        <p id="modalDescription" class="text-gray-600 mb-6"></p>
+                        
+                        <!-- Size Selection -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-semibold mb-3">Select Size (EU)</label>
+                            <div class="flex gap-2 flex-wrap" id="sizeOptions"></div>
+                        </div>
+
+                        <!-- Color Selection -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-semibold mb-3">Select Color</label>
+                            <div class="flex gap-3" id="colorOptions"></div>
+                        </div>
+
+                        <!-- Stock Status -->
+                        <div id="stockStatus" class="p-3 bg-green-50 border border-green-200 rounded-lg text-green-700 mb-6"></div>
+
+                        <!-- Quantity -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-semibold mb-3">Quantity</label>
+                            <div class="flex items-center border border-gray-300 rounded-lg w-fit">
+                                <button onclick="decreaseQuantity()" class="px-4 py-2 text-gray-600">−</button>
+                                <span id="quantityDisplay" class="px-6 py-2 font-semibold">1</span>
+                                <button onclick="increaseQuantity()" class="px-4 py-2 text-gray-600">+</button>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="space-y-3">
+                            <button onclick="addToCartFromModal()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-semibold transition-colors">
+                                Add to Cart
+                            </button>
+                            <button onclick="addToWishlist()" class="w-full border-2 border-gray-300 hover:border-yellow-600 text-gray-700 py-3 rounded-lg font-semibold transition-colors flex items-center justify-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                                </svg>
+                                Add to Wishlist
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden toast fixed bottom-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg"></div>
+
+    <script>
+        // Product Data
+        const products = [
+            {
+                id: 1,
+                name: 'Milano Elite',
+                price: 12000,
+                originalPrice: 14000,
+                description: 'Handcrafted Italian leather with gold accents. Premium craftsmanship with Italian elegance.',
+                image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60',
+                images: ['https://images.unsplash.com/photo-1549298916-b41d501d3772?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60', 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60'],
+                stock: 12,
+                rating: 4.8,
+                reviews: 127,
+                sizes: [40, 41, 42, 43, 44, 45],
+                colors: ['Brown', 'Black', 'Tan'],
+                colorCodes: ['#8B6F47', '#000000', '#D2B48C']
+            },
+            {
+                id: 2,
+                name: 'Azure Royale',
+                price: 12500,
+                originalPrice: 15000,
+                description: 'Sapphire blue suede with platinum details. A statement piece for the modern luxury enthusiast.',
+                image: 'https://images.unsplash.com/photo-1560769629-975ec94e6a86?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60',
+                images: ['https://images.unsplash.com/photo-1560769629-975ec94e6a86?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60'],
+                stock: 8,
+                rating: 4.9,
+                reviews: 89,
+                sizes: [40, 41, 42, 43, 44],
+                colors: ['Navy', 'Blue', 'Silver'],
+                colorCodes: ['#001f3f', '#0074D9', '#C0C0C0']
+            },
+            {
+                id: 3,
+                name: 'Midnight Luxe',
+                price: 7499,
+                originalPrice: 9500,
+                description: 'Velvet finish with diamond-studded sole. Elegant and refined for evening occasions.',
+                image: 'https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60',
+                images: ['https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60'],
+                stock: 5,
+                rating: 4.7,
+                reviews: 156,
+                sizes: [38, 39, 40, 41, 42, 43, 44],
+                colors: ['Black', 'Burgundy', 'Purple'],
+                colorCodes: ['#000000', '#800020', '#800080']
+            },
+            {
+                id: 4,
+                name: 'Crimson Heritage',
+                price: 10999,
+                originalPrice: 13000,
+                description: 'Classic design with modern luxury materials. Timeless elegance meets contemporary craftsmanship.',
+                image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60',
+                images: ['https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60'],
+                stock: 15,
+                rating: 4.6,
+                reviews: 203,
+                sizes: [40, 41, 42, 43, 44, 45, 46],
+                colors: ['Red', 'Maroon', 'Burgundy'],
+                colorCodes: ['#FF0000', '#800000', '#800020']
+            },
+            {
+                id: 5,
+                name: 'Emerald Prestige',
+                price: 15899,
+                originalPrice: 18500,
+                description: 'Forest green leather with silver hardware. An exclusive piece for the discerning collector.',
+                image: 'https://images.unsplash.com/photo-1608667508764-33cf0726b13a?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60',
+                images: ['https://images.unsplash.com/photo-1608667508764-33cf0726b13a?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60'],
+                stock: 7,
+                rating: 5.0,
+                reviews: 67,
+                sizes: [41, 42, 43, 44, 45],
+                colors: ['Green', 'Teal', 'Forest'],
+                colorCodes: ['#008000', '#008080', '#228B22']
+            },
+            {
+                id: 6,
+                name: 'Golden Dynasty',
+                price: 11349,
+                originalPrice: 13500,
+                description: '24k gold leaf detailing on premium leather. Ultimate luxury for the connoisseur.',
+                image: 'https://images.unsplash.com/photo-1582897085656-c636d006a246?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60',
+                images: ['https://images.unsplash.com/photo-1582897085656-c636d006a246?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60'],
+                stock: 3,
+                rating: 4.9,
+                reviews: 45,
+                sizes: [42, 43, 44, 45],
+                colors: ['Gold', 'Champagne', 'Bronze'],
+                colorCodes: ['#FFD700', '#F7E7CE', '#CD7F32']
+            }
+        ];
+
+        let currentProduct = null;
+        let selectedSize = null;
+        let selectedColor = null;
+        let quantity = 1;
+
+        // Initialize products
+        function initializeProducts() {
+            renderProducts(products);
+            updateCartCount();
+        }
+
+        // Render products
+        function renderProducts(productsToShow) {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = productsToShow.map(product => `
+                <div class="shoe-card bg-white rounded-lg overflow-hidden shadow-md border border-gray-200">
+                    <div class="relative overflow-hidden bg-gray-100 h-64">
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover hover:scale-110 transition-transform duration-300">
+                        <div class="absolute top-4 left-4">
+                            ${product.stock <= 5 ? `<span class="badge-stock bg-red-600 text-white px-3 py-1 rounded-full text-sm font-semibold">Only ${product.stock} Left</span>` : `<span class="bg-green-600 text-white px-3 py-1 rounded-full text-sm font-semibold">In Stock</span>`}
+                        </div>
+                        ${product.originalPrice > product.price ? `<div class="absolute top-4 right-4 bg-yellow-600 text-white px-3 py-1 rounded-full text-sm font-semibold">Save ${Math.round((product.originalPrice - product.price) / product.originalPrice * 100)}%</div>` : ''}
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-playfair text-xl font-bold mb-2">${product.name}</h3>
+                        <div class="flex items-center gap-2 mb-3">
+                            <div class="flex gap-1">
+                                ${Array(5).fill().map((_, i) => `<span class="rating-star text-sm">★</span>`).join('')}
+                            </div>
+                            <span class="text-sm text-gray-600">(${product.reviews})</span>
+                        </div>
+                        <div class="flex items-baseline gap-2 mb-4">
+                            <span class="text-2xl font-bold text-yellow-600">₹${product.price.toLocaleString()}</span>
+                            ${product.originalPrice > product.price ? `<span class="text-lg text-gray-400 line-through">₹${product.originalPrice.toLocaleString()}</span>` : ''}
+                        </div>
+                        <button onclick="openQuickView(${product.id})" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-semibold transition-colors mb-2">
+                            Quick View
+                        </button>
+                        <button onclick="quickAddToCart(${product.id})" class="w-full border-2 border-gray-300 hover:border-blue-600 text-gray-700 py-2 rounded-lg font-semibold transition-colors">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Open quick view
+        function openQuickView(productId) {
+            currentProduct = products.find(p => p.id === productId);
+            selectedSize = null;
+            selectedColor = null;
+            quantity = 1;
+
+            document.getElementById('modalImage').src = currentProduct.image;
+            document.getElementById('modalName').textContent = currentProduct.name;
+            document.getElementById('modalPrice').textContent = `₹${currentProduct.price.toLocaleString()}`;
+            document.getElementById('modalDescription').textContent = currentProduct.description;
+            document.getElementById('modalReviews').textContent = `${currentProduct.reviews} reviews`;
+            document.getElementById('quantityDisplay').textContent = '1';
+
+            // Rating stars
+            document.getElementById('modalRating').innerHTML = Array(5).fill().map((_, i) => 
+                `<span class="rating-star text-lg">★</span>`
+            ).join('');
+
+            // Stock status
+            document.getElementById('stockStatus').innerHTML = currentProduct.stock > 0 
+                ? `✓ In Stock (${currentProduct.stock} available)`
+                : '✗ Out of Stock';
+
+            // Size options
+            document.getElementById('sizeOptions').innerHTML = currentProduct.sizes.map(size => `
+                <button onclick="selectSize(${size})" class="size-selector px-4 py-2 border-2 border-gray-300 rounded-lg hover:border-yellow-600 transition-colors">
+                    ${size}
+                </button>
+            `).join('');
+
+            // Color options
+            document.getElementById('colorOptions').innerHTML = currentProduct.colors.map((color, idx) => `
+                <div class="flex flex-col items-center">
+                    <button onclick="selectColor('${color}')" class="color-dot w-10 h-10 rounded-full" style="background-color: ${currentProduct.colorCodes[idx]};"></button>
+                    <span class="text-xs mt-2">${color}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('quickViewModal').classList.remove('hidden');
+        }
+
+        function closeQuickView() {
+            document.getElementById('quickViewModal').classList.add('hidden');
+        }
+
+        function selectSize(size) {
+            selectedSize = size;
+            document.querySelectorAll('.size-selector').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function selectColor(color) {
+            selectedColor = color;
+            document.querySelectorAll('.color-dot').forEach(dot => dot.classList.remove('selected'));
+            event.target.classList.add('selected');
+        }
+
+        function increaseQuantity() {
+            quantity++;
+            document.getElementById('quantityDisplay').textContent = quantity;
+        }
+
+        function decreaseQuantity() {
+            if (quantity > 1) {
+                quantity--;
+                document.getElementById('quantityDisplay').textContent = quantity;
+            }
+        }
+
+        function addToCartFromModal() {
+            if (!selectedSize) {
+                showToast('⚠️ Please select a size');
+                return;
+            }
+            if (!selectedColor) {
+                showToast('⚠️ Please select a color');
+                return;
+            }
+
+            const cartItem = {
+                ...currentProduct,
+                quantity: quantity,
+                selectedSize: selectedSize,
+                selectedColor: selectedColor,
+                cartId: Date.now()
+            };
+
+            let cart = JSON.parse(localStorage.getItem('luxe-cart') || '[]');
+            cart.push(cartItem);
+            localStorage.setItem('luxe-cart', JSON.stringify(cart));
+
+            showToast(`✅ ${currentProduct.name} (Size ${selectedSize}, ${selectedColor}) added to cart!`);
+            updateCartCount();
+            closeQuickView();
+        }
+
+        function quickAddToCart(productId) {
+            openQuickView(productId);
+        }
+
+        function addToWishlist() {
+            let wishlist = JSON.parse(localStorage.getItem('luxe-wishlist') || '[]');
+            const exists = wishlist.find(item => item.id === currentProduct.id);
+            
+            if (!exists) {
+                wishlist.push(currentProduct);
+                localStorage.setItem('luxe-wishlist', JSON.stringify(wishlist));
+                showToast(`❤️ ${currentProduct.name} added to wishlist!`);
+                updateWishlistCount();
+            } else {
+                showToast(`⚠️ Already in your wishlist`);
+            }
+        }
+
+        // Update cart count
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('luxe-cart') || '[]');
+            const count = cart.length;
+            const cartCountEl = document.getElementById('cartCount');
+            if (count > 0) {
+                cartCountEl.textContent = count;
+                cartCountEl.classList.remove('hidden');
+            } else {
+                cartCountEl.classList.add('hidden');
+            }
+        }
+
+        // Update wishlist count
+        function updateWishlistCount() {
+            const wishlist = JSON.parse(localStorage.getItem('luxe-wishlist') || '[]');
+            const count = wishlist.length;
+            const wishlistCountEl = document.getElementById('wishlistCount');
+            if (count > 0) {
+                wishlistCountEl.textContent = count;
+                wishlistCountEl.classList.remove('hidden');
+            } else {
+                wishlistCountEl.classList.add('hidden');
+            }
+        }
+
+        // Toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        // Sorting
+        document.getElementById('sortSelect').addEventListener('change', (e) => {
+            let sorted = [...products];
+            if (e.target.value === 'price-low') sorted.sort((a, b) => a.price - b.price);
+            if (e.target.value === 'price-high') sorted.sort((a, b) => b.price - a.price);
+            if (e.target.value === 'name') sorted.sort((a, b) => a.name.localeCompare(b.name));
+            renderProducts(sorted);
+        });
+
+        // Price filter
+        document.getElementById('priceFilter').addEventListener('change', (e) => {
+            let filtered = products;
+            if (e.target.value === '0-10000') filtered = products.filter(p => p.price <= 10000);
+            if (e.target.value === '10000-15000') filtered = products.filter(p => p.price >= 10000 && p.price <= 15000);
+            if (e.target.value === '15000+') filtered = products.filter(p => p.price >= 15000);
+            renderProducts(filtered);
+            document.getElementById('productCount').textContent = `(${filtered.length})`;
+        });
+
+        // Close modal on outside click
+        document.getElementById('quickViewModal').addEventListener('click', (e) => {
+            if (e.target.id === 'quickViewModal') closeQuickView();
+        });
+
+        // Initialize
+        initializeProducts();
+    </script>
+</body>
+</html>

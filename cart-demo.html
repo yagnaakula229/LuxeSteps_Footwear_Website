@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUXE STEPS - Shopping Cart Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        .font-playfair { font-family: 'Playfair Display', serif; }
+        .font-inter { font-family: 'Inter', sans-serif; }
+        .hero-text { background: linear-gradient(135deg, #d4af37, #ffd700); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    </style>
+</head>
+<body class="bg-black text-white font-inter">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-black/90 backdrop-blur-md border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="font-playfair text-2xl font-bold hero-text">LUXE STEPS</div>
+                <div class="flex items-center gap-6">
+                    <button onclick="goHome()" class="hover:text-yellow-400 transition-colors">← Back to Collection</button>
+                    <span class="text-yellow-400">🛒 Your Cart</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Cart Section -->
+    <section class="min-h-screen pt-32 pb-20 px-6">
+        <div class="max-w-6xl mx-auto">
+            <h1 class="font-playfair text-5xl font-bold mb-12 hero-text">Your Shopping Cart</h1>
+
+            <div id="cartEmpty" class="text-center py-20">
+                <p class="text-gray-400 text-xl mb-8">Your cart is empty</p>
+                <button onclick="goHome()" class="bg-yellow-600 text-black px-8 py-3 rounded-full font-semibold hover:bg-yellow-500">
+                    Continue Shopping
+                </button>
+            </div>
+
+            <div id="cartFilled" class="hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Cart Items -->
+                    <div class="lg:col-span-2" id="cartItems"></div>
+
+                    <!-- Order Summary -->
+                    <div class="bg-gray-900 p-8 rounded-xl border border-gray-800 h-fit sticky top-24">
+                        <h2 class="font-playfair text-2xl font-bold mb-6">Order Summary</h2>
+                        <div class="space-y-4 mb-6">
+                            <div class="flex justify-between text-gray-300">
+                                <span id="itemCount">Subtotal (0 items)</span>
+                                <span id="subtotal">₹0</span>
+                            </div>
+                            <div class="flex justify-between text-gray-300">
+                                <span>Shipping</span>
+                                <span id="shipping">₹500</span>
+                            </div>
+                            <div class="flex justify-between text-gray-300">
+                                <span>Tax (18%)</span>
+                                <span id="tax">₹0</span>
+                            </div>
+                        </div>
+                        <div class="border-t border-gray-700 pt-4 mb-6">
+                            <div class="flex justify-between text-xl font-bold text-yellow-400">
+                                <span>Total</span>
+                                <span id="total">₹0</span>
+                            </div>
+                        </div>
+                        <button onclick="checkout()" class="w-full bg-yellow-600 text-black py-3 rounded-lg font-semibold hover:bg-yellow-500 transition-colors mb-3">
+                            Proceed to Checkout
+                        </button>
+                        <button onclick="clearCart()" class="w-full bg-gray-800 text-white py-3 rounded-lg font-semibold hover:bg-gray-700 transition-colors">
+                            Clear Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const shoes = [
+            {
+                id: 1,
+                name: 'Milano Elite',
+                price: 12000,
+                description: 'Handcrafted Italian leather with gold accents',
+                image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80'
+            },
+            {
+                id: 2,
+                name: 'Azure Royale',
+                price: 12500,
+                description: 'Sapphire blue suede with platinum details',
+                image: 'https://images.unsplash.com/photo-1560769629-975ec94e6a86?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80'
+            },
+            {
+                id: 3,
+                name: 'Midnight Luxe',
+                price: 7499,
+                description: 'Velvet finish with diamond-studded sole',
+                image: 'https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80'
+            },
+            {
+                id: 4,
+                name: 'Crimson Heritage',
+                price: 10999,
+                description: 'Classic design with modern luxury materials',
+                image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80'
+            },
+            {
+                id: 5,
+                name: 'Emerald Prestige',
+                price: 15899,
+                description: 'Forest green leather with silver hardware',
+                image: 'https://images.unsplash.com/photo-1608667508764-33cf0726b13a?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80'
+            },
+            {
+                id: 6,
+                name: 'Golden Dynasty',
+                price: 11349,
+                description: '24k gold leaf detailing on premium leather',
+                image: 'https://images.unsplash.com/photo-1582897085656-c636d006a246?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80'
+            }
+        ];
+
+        let cart = [];
+
+        // Load cart from localStorage
+        function loadCart() {
+            const saved = localStorage.getItem('luxe-cart');
+            if (saved) {
+                cart = JSON.parse(saved);
+                renderCart();
+            }
+        }
+
+        // Save cart to localStorage
+        function saveCart() {
+            localStorage.setItem('luxe-cart', JSON.stringify(cart));
+        }
+
+        // Render cart items
+        function renderCart() {
+            const cartItemsDiv = document.getElementById('cartItems');
+            const cartEmpty = document.getElementById('cartEmpty');
+            const cartFilled = document.getElementById('cartFilled');
+
+            if (cart.length === 0) {
+                cartEmpty.classList.remove('hidden');
+                cartFilled.classList.add('hidden');
+                return;
+            }
+
+            cartEmpty.classList.add('hidden');
+            cartFilled.classList.remove('hidden');
+
+            cartItemsDiv.innerHTML = cart.map(item => `
+                <div class="bg-gray-900 p-6 rounded-xl border border-gray-800 mb-4">
+                    <div class="flex justify-between items-start gap-6">
+                        <div class="flex items-start gap-6 flex-1">
+                            <img 
+                                src="${item.image}" 
+                                alt="${item.name}" 
+                                class="w-32 h-32 object-cover rounded"
+                                onerror="this.src='https://via.placeholder.com/128'"
+                            />
+                            <div class="flex-1">
+                                <h3 class="font-playfair text-2xl font-bold mb-1">${item.name}</h3>
+                                <p class="text-gray-400 mb-3">${item.description}</p>
+                                <p class="text-yellow-400 text-lg font-semibold mb-4">₹${item.price.toLocaleString()} each</p>
+                                
+                                <div class="flex items-center gap-4 mb-4">
+                                    <label class="text-gray-300">Quantity:</label>
+                                    <div class="flex items-center border border-gray-700 rounded-lg">
+                                        <button onclick="updateQuantity(${item.id}, ${item.quantity - 1})" class="px-3 py-1 text-yellow-400 hover:bg-gray-800 transition-colors">−</button>
+                                        <span class="px-6 py-1 text-white font-semibold">${item.quantity}</span>
+                                        <button onclick="updateQuantity(${item.id}, ${item.quantity + 1})" class="px-3 py-1 text-yellow-400 hover:bg-gray-800 transition-colors">+</button>
+                                    </div>
+                                </div>
+                                
+                                <div class="text-white text-lg font-semibold">
+                                    Subtotal: ₹${(item.price * item.quantity).toLocaleString()}
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="removeFromCart(${item.id})" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded transition-colors h-fit whitespace-nowrap">
+                            Remove
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            updateSummary();
+        }
+
+        // Update quantity
+        function updateQuantity(id, newQuantity) {
+            if (newQuantity < 1) return;
+            const item = cart.find(i => i.id === id);
+            if (item) {
+                item.quantity = newQuantity;
+                saveCart();
+                renderCart();
+            }
+        }
+
+        // Remove item
+        function removeFromCart(id) {
+            cart = cart.filter(i => i.id !== id);
+            saveCart();
+            renderCart();
+        }
+
+        // Clear cart
+        function clearCart() {
+            if (confirm('Are you sure you want to clear your cart?')) {
+                cart = [];
+                saveCart();
+                renderCart();
+            }
+        }
+
+        // Update summary
+        function updateSummary() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const tax = Math.round(subtotal * 0.18);
+            const shipping = cart.length > 0 ? 500 : 0;
+            const total = subtotal + tax + shipping;
+            const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+            document.getElementById('itemCount').textContent = `Subtotal (${itemCount} items)`;
+            document.getElementById('subtotal').textContent = `₹${subtotal.toLocaleString()}`;
+            document.getElementById('tax').textContent = `₹${tax.toLocaleString()}`;
+            document.getElementById('shipping').textContent = `₹${shipping}`;
+            document.getElementById('total').textContent = `₹${total.toLocaleString()}`;
+        }
+
+        // Add item (called from collection page)
+        function addToCart(shoeId) {
+            const shoe = shoes.find(s => s.id === shoeId);
+            const existing = cart.find(i => i.id === shoeId);
+
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({ ...shoe, quantity: 1 });
+            }
+            saveCart();
+            alert(`✅ ${shoe.name} added to cart!`);
+        }
+
+        // Go home
+        function goHome() {
+            window.location.href = 'index.html';
+        }
+
+        // Checkout
+        function checkout() {
+            alert('🎉 Proceeding to checkout...\n\nTotal: ₹' + document.getElementById('total').textContent);
+        }
+
+        // Load on page load
+        window.addEventListener('load', loadCart);
+
+        // Auto-add sample items for demo
+        function addDemoItems() {
+            cart = [
+                { ...shoes[0], quantity: 1 },
+                { ...shoes[2], quantity: 2 },
+                { ...shoes[4], quantity: 1 }
+            ];
+            saveCart();
+            renderCart();
+        }
+    </script>
+
+    <!-- Demo button (remove in production) -->
+    <div class="fixed bottom-6 right-6">
+        <button onclick="addDemoItems()" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-full font-semibold">
+            📦 Load Demo Items
+        </button>
+    </div>
+</body>
+</html>
